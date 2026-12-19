@@ -640,4 +640,29 @@ reveals.forEach(function(el,i){el.style.setProperty('--rd',((i%3)*0.09)+'s')});
  requestAnimationFrame(frame);
 })();
 </script>
+<script>
+/* Evergreen downloads: ask GitHub for the latest Anivio release and point
+   every download button + version label at it. The hardcoded v0.1.17 links
+   stay as the fallback if the request fails, so the page never breaks. */
+(function(){
+ fetch('https://api.github.com/repos/HamzaAmer/Anivio-app/releases/latest',{headers:{'Accept':'application/vnd.github+json'}})
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(rel){
+   var tag=rel&&rel.tag_name;
+   if(!tag||!/^v\d+\.\d+\.\d+$/.test(tag))return;
+   var ver=tag.slice(1),assets={};
+   (rel.assets||[]).forEach(function(a){assets[a.name]=a.browser_download_url});
+   if(!assets['Anivio.apk']||!assets['Anivio.ipa'])return;
+   document.querySelectorAll('a[href*="/releases/download/"]').forEach(function(a){
+    if(/Anivio\.apk$/.test(a.getAttribute('href')))a.href=assets['Anivio.apk'];
+    if(/Anivio\.ipa$/.test(a.getAttribute('href')))a.href=assets['Anivio.ipa'];
+   });
+   document.querySelectorAll('.pver').forEach(function(el){el.textContent=ver});
+   document.querySelectorAll('.heroMeta .chip b,.lead').forEach(function(el){
+    el.textContent=el.textContent.replace(/v\d+\.\d+\.\d+/g,tag);
+   });
+  })
+  .catch(function(){});
+})();
+</script>
 </body></html>
