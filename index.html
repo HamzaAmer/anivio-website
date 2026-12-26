@@ -675,7 +675,8 @@ reveals.forEach(function(el,i){el.style.setProperty('--rd',((i%3)*0.09)+'s')});
    var tag=rel&&rel.tag_name;
    if(!tag||!/^v\d+\.\d+\.\d+$/.test(tag))return;
    var ver=tag.slice(1),assets={};
-   (rel.assets||[]).forEach(function(a){assets[a.name]=a.browser_download_url});
+   function ok(u,name){try{var x=new URL(u);return x.protocol==='https:'&&x.hostname==='github.com'&&!x.port&&!x.username&&!x.password&&x.pathname.indexOf('/HamzaAmer/Anivio-app/releases/download/')===0&&x.pathname.slice(-name.length-1)==='/'+name}catch(e){return false}}
+   (rel.assets||[]).forEach(function(a){if((a.name==='Anivio.apk'||a.name==='Anivio.ipa')&&ok(a.browser_download_url,a.name))assets[a.name]=a.browser_download_url});
    if(!assets['Anivio.apk']||!assets['Anivio.ipa'])return;
    document.querySelectorAll('a[href*="/releases/download/"]').forEach(function(a){
     if(/Anivio\.apk$/.test(a.getAttribute('href')))a.href=assets['Anivio.apk'];
